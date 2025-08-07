@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dansk Kägel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #2c5530, #4a7c59);
+            color: white;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+         
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        .toggle-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .toggle {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+
+        .toggle button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle button.active {
+            background: #4a7c59;
+         
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: #1e8c8c;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #176d6d;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .player-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 2px solid transparent;
+        }
+
+        .player-section.active-player {
+            border-color: #ffc107;
+          
+        }
+
+        .player-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .info-box h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+
+        .info-box .value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .game-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .akta-rod-btn {
+            position: relative;
+        }
+
+        .akta-rod-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            display: flex;
+            gap: 3px;
+        }
+
+        .akta-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #dc3545;
+            opacity: 0.3;
+        }
+
+        .akta-dot.active {
+            opacity: 1;
+        }
+
+        .akta-rod-warning {
+            background: #ffc107 !important;
+            color: #333 !important;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .navigation button {
+            flex: 1;
+            margin: 0 5px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .stat-card .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffc107;
+        }
+
+        .match-end-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .dialog-content {
+            background: #2c5530;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .dialog-content h2 {
+            margin-bottom: 20px;
+            color: #ffc107;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .current-shot-display {
+            font-size: 18px;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+        }
+
+        .player1-color {
+            color: #ff7e7e; /* Klar röd */
+             font-weight: bold;
+        }
+        .player2-color {
+            color: #69bbfd; /* Klar blå */
+            font-weight: bold;
+        }
+        .player1-bg {
+            background: rgba(192,57,43,0.12) !important;
+        }
+        .player2-bg {
+            background: rgba(41,128,185,0.12) !important;
+        }
+
+        .player1-color, .player2-color {
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .game-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Startskärm -->
+        <div id="startScreen" class="screen active">
+            <h1>🎱 Dansk Kägel </h1>
+
+            <div class="toggle-container">
+                <div class="toggle">
+                    <button id="trainingMode" class="active" onclick="navigator.vibrate(20); setGameMode('training')">Träning</button>
+                    <button id="competitionMode" onclick="navigator.vibrate(20); setGameMode('competition')">Tävling</button>
+                </div>
+            </div>
+
+            <div class="form-group player1-bg">
+                <label for="player1Name" class="player1-color">Spelare 1 - Namn:</label>
+                <input type="text" id="player1Name" class="player1-color" placeholder="skriv namn här" value="">
+            </div>
+            <div class="form-group player1-bg">
+                <label for="player1Distance" class="player1-color">Spelare 1 - Distans:</label>
+                <input type="number" id="player1Distance" class="player1-color" placeholder="skriv distans" value="">
+            </div>
+
+            <div id="player2Section" class="hidden">
+                <div class="form-group player2-bg">
+                    <label for="player2Name" class="player2-color">Spelare 2 - Namn:</label>
+                    <input type="text" id="player2Name" class="player2-color" placeholder="skriv namn här" value="">
+                </div>
+                <div class="form-group player2-bg">
+                    <label for="player2Distance" class="player2-color">Spelare 2 - Distans:</label>
+                    <input type="number" id="player2Distance" class="player2-color" placeholder="skriv distans" value="">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="navigator.vibrate(20); startMatch()">Starta Match</button>
+         <!-- Copyright tillagt nederst på startsidan -->
+            <h1> _____ </h1>
+            <h5>Copyright 2025, Lennovation</h5> 
+            <h6>lj.lennovation@gmail.com</h6>
+            <h6>Ver. 1.0.3</h6>
+        </div>
+
+        <!-- Spelskärm -->
+        <div id="gameScreen" class="screen">
+            <div id="playersContainer"></div>
+
+            <div class="info-box" style="margin-bottom: 20px;">
+                <h3>Aktuell Ingång</h3>
+                <div class="value">
+                    Ingång <span id="currentInning">1</span> - Stöt <span id="currentShot">1</span>
+                </div>
+            </div>
+
+            <div class="info-box current-shot-display" style="margin-bottom: 15px;">
+                <h3>Denna stöt: <span id="thisStotPoints">0</span> poäng</h3>
+            </div>
+
+            <div class="game-controls">
+                <button class="btn btn-success" onclick="navigator.vibrate(20); addToCurrentShot(2)">
+                    🎳 +1 Kägla (+2p)
+                </button>
+                <button class="btn btn-danger akta-rod-btn" onclick="navigator.vibrate(20); addToCurrentShot(4)" id="aktaRodBtn">
+                    🔴 +Äkta Röd (+4p)
+                    <div class="akta-rod-indicator">
+                        <div class="akta-dot" id="aktaDot1"></div>
+                        <div class="akta-dot" id="aktaDot2"></div>
+                    </div>
+                </button>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <button class="btn btn-primary" style="width:100%;" onclick="navigator.vibrate(20); registerShot()">✓ Registrera Stöt</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                <button class="btn btn-warning" onclick="navigator.vibrate(20); undoLastAction()">↶ Ångra</button>
+                <button class="btn btn-danger" onclick="navigator.vibrate(20); confirmEndMatch()">Avsluta Match</button>
+            </div>
+
+            <div class="navigation">
+                <button class="btn btn-secondary" onclick="navigator.vibrate(20); showScreen('startScreen')">← Start</button>
+                <button class="btn btn-secondary" onclick="navigator.vibrate(20); showScreen('statsScreen')">Statistik →</button>
+            </div>
+        </div>
+
+        <!-- Bekräfta Avsluta Match Dialog -->
+        <div id="confirmEndMatchDialog" class="match-end-dialog hidden">
+            <div class="dialog-content">
+                <h2>Avsluta match?</h2>
+                <p>Är du säker på att du vill avsluta matchen?</p>
+                <button class="btn btn-danger" onclick="navigator.vibrate(20); endMatch(-1); closeConfirmEndMatchDialog();">Ja, avsluta</button>
+                <button class="btn btn-secondary" onclick="navigator.vibrate(20); closeConfirmEndMatchDialog();">Avbryt</button>
+            </div>
+        </div>
+
+        <!-- Statistikskärm -->
+        <div id="statsScreen" class="screen">
+            <h1>📊 Statistik</h1>
+            <div id="statsContainer"></div>
+            <div class="navigation">
+                <button class="btn btn-secondary" onclick="navigator.vibrate(20); showScreen('startScreen')"> Start</button>
+                <button class="btn btn-danger" onclick="navigator.vibrate(20); clearStats()">Rensa Statistik</button>
+                <button class="btn btn-secondary" onclick="navigator.vibrate(20); showScreen('gameScreen')">← Tillbaka</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Match Slut Dialog -->
+    <div id="matchEndDialog" class="match-end-dialog hidden">
+        <div class="dialog-content">
+            <h2>🏆 Match Avslutad!</h2>
+            <p id="matchResult"></p>
+            <button class="btn btn-primary" onclick="navigator.vibrate(20); finishMatch()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Speldata
+        let gameData = {
+            mode: 'training',
+            players: [],
+            currentPlayer: 0,
+            currentInning: 1,
+            currentShot: 1,
+            inningPoints: 0,
+            currentShotPoints: 0,
+            aktaRodStreak: 0,
+            matchHistory: [],
+            gameActive: false,
+            currentShotKaglor: 0,
+            currentShotAktaRod: 0
+        };
+
+        let statsData = JSON.parse(localStorage.getItem('danskKagelStats') || '{}');
+        let gameHistory = [];
+
+        function setGameMode(mode) {
+            gameData.mode = mode;
+            document.getElementById('trainingMode').classList.toggle('active', mode === 'training');
+            document.getElementById('competitionMode').classList.toggle('active', mode === 'competition');
+            document.getElementById('player2Section').classList.toggle('hidden', mode === 'training');
+        }
+
+        function startMatch() {
+            const player1Name = document.getElementById('player1Name').value || 'Spelare 1';
+            const player1Distance = parseInt(document.getElementById('player1Distance').value) || 60;
+            
+            gameData.players = [{
+                name: player1Name,
+                distance: player1Distance,
+                totalPoints: 0,
+                pointsThisInning: 0,
+                innings: 0, // <-- ändra till 0
+                shots: 0,
+                maxInningPoints: 0
+            }];
+
+            if (gameData.mode === 'competition') {
+                const player2Name = document.getElementById('player2Name').value || 'Spelare 2';
+                const player2Distance = parseInt(document.getElementById('player2Distance').value) || 60;
+                
+                gameData.players.push({
+                    name: player2Name,
+                    distance: player2Distance,
+                    totalPoints: 0,
+                    pointsThisInning: 0,
+                    innings: 0, // <-- ändra till 0
+                    shots: 0,
+                    maxInningPoints: 0
+                });
+            }
+
+            gameData.currentPlayer = 0;
+            gameData.currentInning = 1;
+            gameData.currentShot = 1;
+            gameData.inningPoints = 0;
+            gameData.currentShotPoints = 0;
+            gameData.aktaRodStreak = 0;
+            gameData.gameActive = true;
+            gameData.matchHistory = [];
+            gameData.currentShotKaglor = 0;
+            gameData.currentShotAktaRod = 0;
+
+            updateGameDisplay();
+            showScreen('gameScreen');
+        }
+
+        function updateGameDisplay() {
+            const container = document.getElementById('playersContainer');
+            container.innerHTML = '';
+
+            // Visa endast den aktiva spelaren
+            const player = gameData.players[gameData.currentPlayer];
+            const index = gameData.currentPlayer;
+
+            // Välj färgklass för namn
+            let colorClass = '';
+            if (index === 0) colorClass = 'player1-color';
+            if (index === 1) colorClass = 'player2-color';
+
+            const playerDiv = document.createElement('div');
+            playerDiv.className = `player-section active-player`;
+
+            const currentPoints = player.totalPoints + gameData.inningPoints + gameData.currentShotPoints;
+            const pointsLeft = Math.max(0, player.distance - currentPoints);
+
+            playerDiv.innerHTML = `
+                <h2 class="${colorClass}">${player.name} ← Spelare</h2>
+                <div class="player-info">
+                    <div class="info-box">
+                        <h3>Distans</h3>
+                        <div class="value">${player.distance}</div>
+                    </div>
+                    <div class="info-box">
+                        <h3>Totalt poäng</h3>
+                        <div class="value">${currentPoints}</div>
+                    </div>
+                    <div class="info-box">
+                        <h3>Poäng denna ingång</h3>
+                        <div class="value">${gameData.inningPoints + gameData.currentShotPoints}</div>
+                    </div>
+                    <div class="info-box">
+                        <h3>Kvar till mål</h3>
+                        <div class="value">${pointsLeft}</div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(playerDiv);
+
+            document.getElementById('currentInning').textContent = gameData.currentInning;
+            document.getElementById('currentShot').textContent = gameData.currentShot;
+            document.getElementById('thisStotPoints').textContent = gameData.currentShotPoints;
+
+            updateAktaRodIndicator();
+        }
+
+        function updateAktaRodIndicator() {
+            const dot1 = document.getElementById('aktaDot1');
+            const dot2 = document.getElementById('aktaDot2');
+            const btn = document.getElementById('aktaRodBtn');
+
+            dot1.classList.toggle('active', gameData.aktaRodStreak >= 1);
+            dot2.classList.toggle('active', gameData.aktaRodStreak >= 2);
+            
+            if (gameData.aktaRodStreak >= 2) {
+                btn.classList.add('akta-rod-warning');
+                btn.innerHTML = btn.innerHTML.replace('🔴 +Äkta Röd (+4p)', '⚠️ Äkta Röd (Kägla först!)');
+            } else {
+                btn.classList.remove('akta-rod-warning');
+                btn.innerHTML = btn.innerHTML.replace('⚠️ Äkta Röd (Kägla först!)', '🔴 +Äkta Röd (+4p)');
+            }
+        }
+
+        function addToCurrentShot(points) {
+            if (!gameData.gameActive) return;
+            saveToHistory();
+
+            if (points === 2) {
+                if (gameData.currentShotKaglor >= 5) {
+                    alert('Max 5 käglor per stöt!');
+                    return;
+                }
+                gameData.currentShotKaglor++;
+            } else if (points === 4) {
+                if (gameData.currentShotAktaRod >= 1) {
+                    alert('Max 1 äkta röd per stöt!');
+                    return;
+                }
+                if (gameData.aktaRodStreak >= 2) {
+                    alert('Du måste fälla en kägla först efter två Äkta Röd i rad!');
+                    return;
+                }
+                gameData.currentShotAktaRod++;
+            }
+
+            const newTotal = gameData.currentShotPoints + points;
+            if (newTotal > 14) {
+                alert('Max 14 poäng per stöt (5 käglor × 2p + 1 äkta röd × 4p)');
+                return;
+            }
+
+            gameData.currentShotPoints = newTotal;
+            updateGameDisplay();
+        }
+
+        function registerShot() {
+            if (!gameData.gameActive) return;
+            saveToHistory();
+
+            if (gameData.currentShotPoints === 0) {
+                registerMiss();
+                return;
+            }
+
+            gameData.matchHistory = [{
+                action: 'registerShot',
+                points: gameData.currentShotPoints,
+                kaglor: gameData.currentShotKaglor,
+                aktaRod: gameData.currentShotAktaRod,
+                player: gameData.currentPlayer,
+                shot: gameData.currentShot,
+                inning: gameData.currentInning,
+                inningPoints: gameData.inningPoints,
+                aktaRodStreak: gameData.aktaRodStreak
+            }];
+
+            gameData.inningPoints += gameData.currentShotPoints;
+            
+            if (gameData.currentShotAktaRod > 0 && gameData.currentShotKaglor === 0 && gameData.aktaRodStreak < 2) {
+                gameData.aktaRodStreak++;
+            } else if (gameData.currentShotKaglor > 0) {
+                gameData.aktaRodStreak = 0;
+            }
+
+            gameData.currentShot++;
+            gameData.currentShotPoints = 0;
+            gameData.currentShotKaglor = 0;
+            gameData.currentShotAktaRod = 0;
+
+            updateGameDisplay();
+            
+            const currentPlayer = gameData.players[gameData.currentPlayer];
+            const totalPoints = currentPlayer.totalPoints + gameData.inningPoints;
+            if (totalPoints >= currentPlayer.distance) {
+                endMatch(gameData.currentPlayer);
+            }
+        }
+
+        function registerMiss() {
+            if (!gameData.gameActive) return;
+            saveToHistory();
+
+            gameData.matchHistory = [{
+                action: 'registerMiss',
+                player: gameData.currentPlayer,
+                shot: gameData.currentShot,
+                inning: gameData.currentInning,
+                inningPoints: gameData.inningPoints,
+                aktaRodStreak: gameData.aktaRodStreak
+            }];
+
+            gameData.currentShotPoints = 0;
+            gameData.currentShotKaglor = 0;
+            gameData.currentShotAktaRod = 0;
+            nextInning();
+        }
+
+        function nextInning() {
+            const currentPlayer = gameData.players[gameData.currentPlayer];
+            currentPlayer.totalPoints += gameData.inningPoints;
+            currentPlayer.pointsThisInning = gameData.inningPoints;
+            currentPlayer.shots += gameData.currentShot - 1;
+            currentPlayer.maxInningPoints = Math.max(currentPlayer.maxInningPoints, gameData.inningPoints);
+
+            gameData.inningPoints = 0;
+            gameData.currentShotPoints = 0;
+            gameData.currentShotKaglor = 0;
+            gameData.currentShotAktaRod = 0;
+            gameData.aktaRodStreak = 0;
+            gameData.currentShot = 1;
+
+            if (gameData.mode === 'competition' && gameData.players.length > 1) {
+                gameData.currentPlayer = (gameData.currentPlayer + 1) % gameData.players.length;
+
+                if (gameData.currentPlayer === 0) {
+                    gameData.currentInning++;
+                    gameData.players[0].innings++;
+                } else {
+                    gameData.players[1].innings++;
+                }
+            } else {
+                gameData.currentInning++;
+                currentPlayer.innings++;
+            }
+
+            updateGameDisplay();
+        }
+
+        function undoLastAction() {
+            if (gameHistory.length === 0) return;
+            gameData = gameHistory.pop();
+            updateGameDisplay();
+        }
+
+        function confirmEndMatch() {
+            document.getElementById('confirmEndMatchDialog').classList.remove('hidden');
+        }
+
+        function closeConfirmEndMatchDialog() {
+            document.getElementById('confirmEndMatchDialog').classList.add('hidden');
+        }
+
+        function endMatch(winner) {
+            if (gameData.gameActive) {
+        const currentPlayer = gameData.players[gameData.currentPlayer];
+        if (gameData.inningPoints > 0 || gameData.currentShot > 1) {
+            currentPlayer.totalPoints += gameData.inningPoints;
+            currentPlayer.pointsThisInning = gameData.inningPoints;
+            currentPlayer.shots += gameData.currentShot - 1;
+            currentPlayer.maxInningPoints = Math.max(currentPlayer.maxInningPoints, gameData.inningPoints);
+            currentPlayer.innings++;
+        }
+    }
+    gameData.gameActive = false;
+            let resultText = '';
+            
+            if (winner >= 0) {
+                resultText = `${gameData.players[winner].name} har vunnit matchen!`;
+            } else {
+                resultText = 'Matchen avslutades.';
+            }
+
+            saveMatchStats();
+
+            document.getElementById('matchResult').textContent = resultText;
+            document.getElementById('matchEndDialog').classList.remove('hidden');
+        }
+
+        function finishMatch() {
+            document.getElementById('matchEndDialog').classList.add('hidden');
+            showScreen('statsScreen');
+        }
+
+        function saveMatchStats() {
+            gameData.players.forEach(player => {
+                if (!statsData[player.name]) {
+                    statsData[player.name] = {
+                        totalMatches: 0,
+                        totalPoints: 0,
+                        totalInnings: 0,
+                        totalShots: 0,
+                        maxInningPoints: 0
+                    };
+                }
+
+                const stats = statsData[player.name];
+                stats.totalMatches++;
+                stats.totalPoints += player.totalPoints;
+                stats.totalInnings += player.innings;
+                stats.totalShots += player.shots;
+                stats.maxInningPoints = Math.max(stats.maxInningPoints, player.maxInningPoints);
+            });
+
+            localStorage.setItem('danskKagelStats', JSON.stringify(statsData));
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+
+            if (screenId === 'statsScreen') {
+                updateStatsDisplay();
+            }
+        }
+
+        function clearStats() {
+            if (confirm('Är du säker på att du vill rensa all statistik?')) {
+                statsData = {};
+                localStorage.removeItem('danskKagelStats');
+                updateStatsDisplay();
+            }
+        }
+        
+        function updateStatsDisplay() {
+            const container = document.getElementById('statsContainer');
+            container.innerHTML = '';
+
+            // Hämta aktuella spelarnamn från gameData om möjligt
+            const playerNames = gameData.players.map(p => p.name);
+
+            // Filtrera endast de två aktuella spelarna
+            Object.entries(statsData).forEach(([playerName, stats]) => {
+                if (!playerNames.includes(playerName)) return;
+
+                let colorClass = '';
+                if (playerName === playerNames[0]) colorClass = 'player1-color';
+                if (playerNames[1] && playerName === playerNames[1]) colorClass = 'player2-color';
+
+                const avgPointsPerInning = stats.totalInnings > 0 ? (stats.totalPoints / stats.totalInnings).toFixed(1) : 0;
+                const avgShotsPerInning = stats.totalInnings > 0 ? (stats.totalShots / stats.totalInnings).toFixed(1) : 0;
+                const avgInningsPerMatch = stats.totalMatches > 0 ? (stats.totalInnings / stats.totalMatches).toFixed(1) : 0;
+
+                const playerDiv = document.createElement('div');
+                playerDiv.innerHTML = `
+                    <h2 class="${colorClass}" style="margin-bottom: 15px;">${playerName}</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Totalt Matcher</h3>
+                            <div class="stat-value">${stats.totalMatches}</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Medel Poäng/Ingång</h3>
+                            <div class="stat-value">${avgPointsPerInning}</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Högsta Poäng/Ingång</h3>
+                            <div class="stat-value">${stats.maxInningPoints}</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Medel Ingångar/Match</h3>
+                            <div class="stat-value">${avgInningsPerMatch}</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Medel Stötar/Ingång</h3>
+                            <div class="stat-value">${avgShotsPerInning}</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Totalt Poäng</h3>
+                            <div class="stat-value">${stats.totalPoints}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(playerDiv);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('player1Name').focus();
+        });
+
+        function saveToHistory() {
+            gameHistory.push(JSON.parse(JSON.stringify(gameData)));
+            if (gameHistory.length > 20) gameHistory.shift();
+        }
+    </script>
+</body>
+</html>
